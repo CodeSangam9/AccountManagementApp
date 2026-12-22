@@ -1,10 +1,3 @@
-//
-//  AppDelegate.swift
-//  AccountManagementApp
-//
-//  Created by Sangam Bhure on 22/12/26.
-//
-
 import UIKit
 
 @main
@@ -33,4 +26,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
-
