@@ -4,17 +4,35 @@ import SwiftData
 final class AddAccountViewController: UIViewController {
     private let context = PersistenceController.shared.container.mainContext
     private let formView = AccountFormView()
+    private let account: Account?
+
+    init(account: Account? = nil) {
+        self.account = account
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Add Account"
+        title = account == nil ? "Add Account" : "Edit Account"
         view.backgroundColor = .systemBackground
+
+        if let account {
+            formView.configure(name: account.accountName, balance: account.balance, type: account.accountType)
+        }
+
         setupUI()
     }
 
     private func setupUI() {
-        let saveButton = makeActionButton(title: "Save Account", action: #selector(saveAccount))
-        let stack = UIStackView(arrangedSubviews: [formView, saveButton])
+        let buttonTitle = account == nil ? "Save Account" : "Update Account"
+        let action = account == nil ? #selector(saveAccount) : #selector(updateAccount)
+        let actionButton = makeActionButton(title: buttonTitle, action: action)
+
+        let stack = UIStackView(arrangedSubviews: [formView, actionButton])
         stack.axis = .vertical
         stack.spacing = 30
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -26,16 +44,6 @@ final class AddAccountViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20)
         ])
     }
-    
-    @objc private func addAccount() {
-
-        let addAccountVC = AddAccountViewController()
-
-        navigationController?.pushViewController(
-            addAccountVC,
-            animated: true
-        )
-    }
 
     @objc private func saveAccount() {
         guard let name = formView.accountName, !name.isEmpty,
@@ -45,12 +53,29 @@ final class AddAccountViewController: UIViewController {
         }
 
         context.insert(Account(accountName: name, balance: balance, accountType: formView.accountType))
+        persistChanges(errorTitle: "Save Failed")
+    }
 
+    @objc private func updateAccount() {
+        guard let account,
+              let name = formView.accountName, !name.isEmpty,
+              let balance = formView.balance, balance > 0 else {
+            showAlert(title: "Invalid Details", message: "Please enter a valid account name and balance.")
+            return
+        }
+
+        account.accountName = name
+        account.balance = balance
+        account.accountType = formView.accountType
+        persistChanges(errorTitle: "Update Failed")
+    }
+
+    private func persistChanges(errorTitle: String) {
         do {
             try context.save()
             navigationController?.popViewController(animated: true)
         } catch {
-            showAlert(title: "Save Failed", message: error.localizedDescription)
+            showAlert(title: errorTitle, message: error.localizedDescription)
         }
     }
 

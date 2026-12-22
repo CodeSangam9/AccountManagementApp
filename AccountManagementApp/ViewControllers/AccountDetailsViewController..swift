@@ -40,12 +40,19 @@ class AccountDetailsViewController: UIViewController {
 
     private func setupNavigationBar() {
 
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
+        let editButton = UIBarButtonItem(
+            title: "Edit",
+            style: .plain,
+            target: self,
+            action: #selector(editAccount)
+        )
+        let deleteButton = UIBarButtonItem(
             title: "Delete",
             style: .plain,
             target: self,
             action: #selector(deleteAccount)
         )
+        navigationItem.rightBarButtonItems = [editButton, deleteButton]
     }
 
     private func setupUI() {
@@ -97,6 +104,11 @@ class AccountDetailsViewController: UIViewController {
             format: "₹%.2f",
             account.balance
         )
+    }
+
+    @objc private func editAccount() {
+        let editController = AddAccountViewController(account: account)
+        navigationController?.pushViewController(editController, animated: true)
     }
 
     @objc private func deleteAccount() {
