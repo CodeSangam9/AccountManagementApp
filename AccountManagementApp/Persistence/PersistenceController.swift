@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+//It provides a common database container to all view controllers.
 class PersistenceController {
 
     static let shared = PersistenceController()

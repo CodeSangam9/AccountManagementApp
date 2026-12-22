@@ -40,24 +40,12 @@ class AccountDetailsViewController: UIViewController {
 
     private func setupNavigationBar() {
 
-        let editButton = UIBarButtonItem(
-            title: "Edit",
-            style: .plain,
-            target: self,
-            action: #selector(editAccount)
-        )
-
-        let deleteButton = UIBarButtonItem(
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
             title: "Delete",
             style: .plain,
             target: self,
             action: #selector(deleteAccount)
         )
-
-        navigationItem.rightBarButtonItems = [
-            editButton,
-            deleteButton
-        ]
     }
 
     private func setupUI() {
@@ -110,4 +98,58 @@ class AccountDetailsViewController: UIViewController {
             account.balance
         )
     }
+
+    @objc private func deleteAccount() {
+
+        let alert = UIAlertController(
+            title: "Delete Account",
+            message: "Are you sure you want to delete this account? This action cannot be undone.",
+            preferredStyle: .alert
+        )
+
+        alert.addAction(
+            UIAlertAction(title: "Cancel", style: .cancel)
+        )
+
+        alert.addAction(
+            UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+
+                guard let self = self else {
+                    return
+                }
+
+                self.context.delete(self.account)
+
+                do {
+                    try self.context.save()
+                    self.navigationController?.popViewController(animated: true)
+
+                } catch {
+                    self.showAlert(
+                        title: "Delete Failed",
+                        message: error.localizedDescription
+                    )
+                }
+            }
+        )
+
+        present(alert, animated: true)
+    }
+
+    private func showAlert(title: String, message: String) {
+
+        let alert = UIAlertController(
+            title: title,
+            message: message,
+            preferredStyle: .alert
+        )
+
+        alert.addAction(
+            UIAlertAction(title: "OK", style: .default)
+        )
+
+        present(alert, animated: true)
+    }
+}
+
 

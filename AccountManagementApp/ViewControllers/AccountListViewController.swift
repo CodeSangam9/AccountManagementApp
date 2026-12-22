@@ -10,8 +10,6 @@ class AccountListViewController: UIViewController {
     private let tableView = UITableView()
     private let totalBalanceLabel = UILabel()
 
-    private let sampleDataKey = "didInsertSampleAccounts"
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -20,7 +18,6 @@ class AccountListViewController: UIViewController {
 
         setupNavigationBar()
         setupTableView()
-        insertSampleAccounts()
         fetchAccounts()
     }
 
@@ -42,7 +39,7 @@ class AccountListViewController: UIViewController {
 
         totalBalanceLabel.font = .boldSystemFont(ofSize: 22)
         totalBalanceLabel.textAlignment = .center
-        totalBalanceLabel.textColor = .systemBlue
+        totalBalanceLabel.textColor = .systemRed
         totalBalanceLabel.backgroundColor = .secondarySystemBackground
 
         totalBalanceLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -57,7 +54,7 @@ class AccountListViewController: UIViewController {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
-        tableView.estimatedRowHeight = 90
+        tableView.estimatedRowHeight = 100
 
         tableView.translatesAutoresizingMaskIntoConstraints = false
 
@@ -90,51 +87,6 @@ class AccountListViewController: UIViewController {
                 equalTo: view.bottomAnchor
             )
         ])
-    }
-
-    private func insertSampleAccounts() {
-
-        guard !UserDefaults.standard.bool(forKey: sampleDataKey) else {
-            return
-        }
-
-        do {
-            let existingAccounts = try context.fetch(
-                FetchDescriptor<Account>()
-            )
-
-            if existingAccounts.isEmpty {
-
-                let sampleAccounts = [
-                    Account(
-                        accountName: "Savings Account",
-                        balance: 25000,
-                        accountType: "Savings"
-                    ),
-                    Account(
-                        accountName: "Wallet",
-                        balance: 6000,
-                        accountType: "Current"
-                    ),
-                    Account(
-                        accountName: "Current Account",
-                        balance: 50000,
-                        accountType: "Current"
-                    )
-                ]
-
-                for account in sampleAccounts {
-                    context.insert(account)
-                }
-
-                try context.save()
-            }
-
-            UserDefaults.standard.set(true, forKey: sampleDataKey)
-
-        } catch {
-            print("Failed to insert sample accounts: \(error)")
-        }
     }
 
     private func fetchAccounts() {
